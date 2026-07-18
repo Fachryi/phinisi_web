@@ -348,9 +348,9 @@ const Dashboard = {
                             </select>
                         </div>
                         <div class="form-group">
-                            <label>Jumlah Peserta <span class="tip-icon" data-tip="Maksimal 100 orang">ⓘ</span></label>
-                            <input type="number" id="jumlahPeserta" required min="1" max="100" placeholder="Masukkan jumlah peserta">
-                            <small class="form-hint">Maksimal 100 orang</small>
+                            <label>Jumlah Peserta <span class="tip-icon" data-tip="Maksimal 75 orang">ⓘ</span></label>
+                            <input type="number" id="jumlahPeserta" required min="1" max="75" placeholder="Masukkan jumlah peserta">
+                            <small class="form-hint">Maksimal 75 orang</small>
                         </div>
                         <div class="form-group mb-15">
                             <label class="form-label" for="fileSurat">Upload Surat Permohonan (PDF)</label>
@@ -419,9 +419,9 @@ const Dashboard = {
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label>Jumlah Peserta <span class="tip-icon" data-tip="Maksimal 100 orang">ⓘ</span></label>
-                                <input type="number" id="editJumlahPeserta" required min="1" max="100">
-                                <small class="form-hint">Maksimal 100 orang</small>
+                                <label>Jumlah Peserta <span class="tip-icon" data-tip="Maksimal 75 orang">ⓘ</span></label>
+                                <input type="number" id="editJumlahPeserta" required min="1" max="75">
+                                <small class="form-hint">Maksimal 75 orang</small>
                             </div>
                             <div class="form-group mb-15">
                                 <label>Upload Surat Permohonan (Biarkan kosong jika tidak diubah)</label>
@@ -550,7 +550,7 @@ const Dashboard = {
       if (!tujuan.trim()) { await Swal.fire({ title: "Informasi", text: "Tujuan kegiatan harus diisi", icon: "info" }); return; }
       if (!kapal) { await Swal.fire({ title: "Informasi", text: "Pilihan kapal harus diisi", icon: "info" }); return; }
       if (!peserta) { await Swal.fire({ title: "Informasi", text: "Jumlah peserta harus diisi", icon: "info" }); return; }
-      if (parseInt(peserta) > 100) { await Swal.fire({ title: "Informasi", text: "Jumlah peserta maksimal 100 orang", icon: "info" }); return; }
+      if (parseInt(peserta) > 75) { await Swal.fire({ title: "Gagal", text: "Jumlah peserta maksimal 75 orang", icon: "error" }); return; }
 
       btn.disabled = true;
       btn.textContent = "⏳ Mengajukan...";
@@ -594,7 +594,7 @@ const Dashboard = {
       if (!tujuan.trim()) { await Swal.fire({ title: "Informasi", text: "Tujuan kegiatan harus diisi", icon: "info" }); return; }
       if (!kapal) { await Swal.fire({ title: "Informasi", text: "Pilihan kapal harus diisi", icon: "info" }); return; }
       if (!peserta) { await Swal.fire({ title: "Informasi", text: "Jumlah peserta harus diisi", icon: "info" }); return; }
-      if (parseInt(peserta) > 100) { await Swal.fire({ title: "Informasi", text: "Jumlah peserta maksimal 100 orang", icon: "info" }); return; }
+      if (parseInt(peserta) > 75) { await Swal.fire({ title: "Gagal", text: "Jumlah peserta maksimal 75 orang", icon: "error" }); return; }
 
       btn.disabled = true;
       btn.textContent = "⏳ Menyimpan...";
@@ -950,12 +950,16 @@ const Dashboard = {
       cancelButtonText: 'Batal'
     });
     if (!isConfirmed) return;
-    await DB.addDisposisi({
+    const result = await DB.addDisposisi({
       id_permohonan: pmhId,
       keputusan: "diteruskan",
       catatan: "Dokumen terverifikasi, diteruskan ke Wali Kota",
       new_status: "disposisi_walikota",
     });
+    if (!result) {
+      await Swal.fire({ title: "Gagal", text: "Gagal menghubungi server, coba lagi.", icon: "error" });
+      return;
+    }
     await Swal.fire({ title: "Berhasil", text: "Permohonan berhasil diverifikasi dan diteruskan ke Wali Kota", icon: "success" });
     await this.renderAdmin(document.getElementById("dashboardContent"));
   },
@@ -971,15 +975,21 @@ const Dashboard = {
     });
     if (!catatan) return;
     
-    await DB.addDisposisi({
+    const result = await DB.addDisposisi({
       id_permohonan: pmhId,
       keputusan: "ditolak",
       catatan,
       new_status: "ditolak",
     });
+    if (!result) {
+      await Swal.fire({ title: "Gagal", text: "Gagal menghubungi server, coba lagi.", icon: "error" });
+      return;
+    }
     await Swal.fire({ title: "Informasi", text: "Permohonan ditolak", icon: "info" });
     await this.renderAdmin(document.getElementById("dashboardContent"));
   },
+
+  // ======== WALI KOTA DASHBOARD ========
 
   // ======== WALI KOTA DASHBOARD ========
   async renderWalikota(contentEl) {
@@ -1093,12 +1103,16 @@ const Dashboard = {
     });
     if (catatan_val === undefined) return;
     const catatan = catatan_val || 'Disetujui oleh Wali Kota';
-    await DB.addDisposisi({
+    const result = await DB.addDisposisi({
       id_permohonan: pmhId,
       keputusan: "disetujui",
       catatan,
       new_status: "proses_dinas",
     });
+    if (!result) {
+      await Swal.fire({ title: "Gagal", text: "Gagal menghubungi server, coba lagi.", icon: "error" });
+      return;
+    }
     await Swal.fire({ title: "Berhasil", text: "Permohonan disetujui dan diteruskan ke Pimpinan Dinas", icon: "success" });
     await this.renderWalikota(document.getElementById("dashboardContent"));
   },
@@ -1114,12 +1128,16 @@ const Dashboard = {
     });
     if (!catatan) return;
     
-    await DB.addDisposisi({
+    const result = await DB.addDisposisi({
       id_permohonan: pmhId,
       keputusan: "ditolak",
       catatan,
       new_status: "ditolak",
     });
+    if (!result) {
+      await Swal.fire({ title: "Gagal", text: "Gagal menghubungi server, coba lagi.", icon: "error" });
+      return;
+    }
     await Swal.fire({ title: "Informasi", text: "Permohonan ditolak", icon: "info" });
     await this.renderWalikota(document.getElementById("dashboardContent"));
   },
@@ -1236,12 +1254,16 @@ const Dashboard = {
     });
     if (catatan_val === undefined) return;
     const catatan = catatan_val || 'Diteruskan ke Kabid Destinasi';
-    await DB.addDisposisi({
+    const result = await DB.addDisposisi({
       id_permohonan: pmhId,
       keputusan: "diteruskan",
       catatan,
       new_status: "validasi_kabid",
     });
+    if (!result) {
+      await Swal.fire({ title: "Gagal", text: "Gagal menghubungi server, coba lagi.", icon: "error" });
+      return;
+    }
     await Swal.fire({ title: "Berhasil", text: "Permohonan diteruskan ke Kabid Destinasi", icon: "success" });
     await this.renderPimpinan(document.getElementById("dashboardContent"));
   },
@@ -1257,12 +1279,16 @@ const Dashboard = {
     });
     if (!catatan) return;
     
-    await DB.addDisposisi({
+    const result = await DB.addDisposisi({
       id_permohonan: pmhId,
       keputusan: "ditolak",
       catatan,
       new_status: "ditolak",
     });
+    if (!result) {
+      await Swal.fire({ title: "Gagal", text: "Gagal menghubungi server, coba lagi.", icon: "error" });
+      return;
+    }
     await Swal.fire({ title: "Informasi", text: "Permohonan ditolak", icon: "info" });
     await this.renderPimpinan(document.getElementById("dashboardContent"));
   },
@@ -1394,13 +1420,17 @@ const Dashboard = {
         return;
     }
 
-    await DB.addDisposisi({
+    const result = await DB.addDisposisi({
       id_permohonan: pmhId,
       keputusan: "divalidasi",
       catatan: instruksi,
       new_status: "disetujui",
       pic: pic
     });
+    if (!result) {
+      await Swal.fire({ title: "Gagal", text: "Gagal menghubungi server, coba lagi.", icon: "error" });
+      return;
+    }
     // Lock schedule
     await DB.addJadwal({
       id_permohonan: pmhId,
@@ -1424,12 +1454,16 @@ const Dashboard = {
     });
     if (!catatan) return;
     
-    await DB.addDisposisi({
+    const result = await DB.addDisposisi({
       id_permohonan: pmhId,
       keputusan: "ditolak",
       catatan,
       new_status: "ditolak",
     });
+    if (!result) {
+      await Swal.fire({ title: "Gagal", text: "Gagal menghubungi server, coba lagi.", icon: "error" });
+      return;
+    }
     await Swal.fire({ title: "Informasi", text: "Permohonan ditolak", icon: "info" });
     await this.renderKabid(document.getElementById("dashboardContent"));
   },

@@ -41,10 +41,10 @@ const Calendar = {
                     <button class="cal-nav-btn" id="calNext">&#9654;</button>
                 </div>
                 <div class="calendar-legend">
-                    <span class="legend-item"><span class="legend-dot" style="background:#059669"></span> Disetujui</span>
-                    <span class="legend-item"><span class="legend-dot" style="background:#7C3AED"></span> Proses</span>
-                    <span class="legend-item"><span class="legend-dot" style="background:#6B7280"></span> Selesai</span>
-                    <span class="legend-item"><span class="legend-dot" style="background:#DC2626"></span> Ditolak</span>
+                    <span class="legend-item"><span style="color:#059669">✅</span> Disetujui</span>
+                    <span class="legend-item"><span style="color:#D97706">⏳</span> Proses</span>
+                    <span class="legend-item"><span style="color:#6B7280">🏁</span> Selesai</span>
+                    <span class="legend-item"><span style="color:#DC2626">❌</span> Ditolak</span>
                 </div>
                 <div class="calendar-legend" style="margin-top: 10px;">
                     <span class="legend-item">🟦 Kapal Adama</span>
@@ -81,6 +81,10 @@ const Calendar = {
         if (bookings.length > 1) classes += " has-multi";
 
         const dots = bookings.map((b) => {
+          if (b.status === "disetujui") return `<span style="color:#059669;font-size:10px">✅</span>`;
+          if (b.status === "ditolak") return `<span style="color:#DC2626;font-size:10px">❌</span>`;
+          if (b.status === "selesai") return `<span style="color:#6B7280;font-size:10px">🏁</span>`;
+          if (["verifikasi_admin","disposisi_walikota","proses_dinas","validasi_kabid"].includes(b.status)) return `<span style="color:#D97706;font-size:10px">⏳</span>`;
           const color = DB.getStatusColor(b.status);
           return `<span class="cal-dot" style="background:${color}"></span>`;
         }).join('');
@@ -96,7 +100,8 @@ const Calendar = {
 
         const tooltipLines = bookings.map((b) => {
           const shipLabel = b.kapal === 'ADAMA' ? 'Adama' : b.kapal === 'TUNGGUMA' ? 'Tungguma' : 'Tidak Ditentukan';
-          return `${b.kapal === 'ADAMA' ? '🟦' : b.kapal === 'TUNGGUMA' ? '🟧' : '⬜'} ${shipLabel} | ${DB.getStatusLabel(b.status)}: ${b.pemohon || 'Unknown'}`;
+          const statusIcon = b.status === 'disetujui' ? '✅ ' : b.status === 'ditolak' ? '❌ ' : b.status === 'selesai' ? '🏁 ' : '⏳ ';
+          return `${b.kapal === 'ADAMA' ? '🟦' : b.kapal === 'TUNGGUMA' ? '🟧' : '⬜'} ${shipLabel} | ${statusIcon}${DB.getStatusLabel(b.status)}: ${b.pemohon || 'Unknown'}`;
         }).join('&#10;');
         tooltip = `title="${tooltipLines}"`;
       }
@@ -180,7 +185,7 @@ const Calendar = {
         <div class="cal-picker-item" data-id="${b.id_permohonan}">
           <div class="cal-picker-item-left">
             <span class="cal-picker-ship">${shipIcon} ${shipLabel}</span>
-            <span class="cal-picker-status" style="background:${DB.getStatusBg(b.status)};color:${DB.getStatusColor(b.status)}">${DB.getStatusLabel(b.status)}</span>
+            <span class="cal-picker-status" style="background:${DB.getStatusBg(b.status)};color:${DB.getStatusColor(b.status)}">${b.status === 'disetujui' ? '✅ ' : b.status === 'ditolak' ? '❌ ' : b.status === 'selesai' ? '🏁 ' : '⏳ '}${DB.getStatusLabel(b.status)}</span>
           </div>
           <div class="cal-picker-item-center">
             <span class="cal-picker-pemohon">${b.pemohon || 'Unknown'}</span>

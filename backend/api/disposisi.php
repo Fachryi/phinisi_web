@@ -90,26 +90,44 @@ switch ($method) {
         }
 
         // Notify pemohon
-        $notifPesan = match ($user['role']) {
-            'admin'    => 'Permohonan Anda telah diverifikasi Admin dan diteruskan ke Wali Kota',
-            'walikota' => $keputusan === 'disetujui'
-                ? 'Permohonan Anda disetujui Wali Kota, menunggu proses di Pimpinan Dinas'
-                : "Permohonan Anda ditolak oleh Wali Kota: $catatan",
-            'pimpinan' => $keputusan === 'diteruskan'
-                ? 'Permohonan Anda diteruskan oleh Pimpinan Dinas, menunggu validasi teknis Kabid'
-                : "Permohonan Anda ditolak oleh Pimpinan Dinas: $catatan",
-            'kabid'    => $keputusan === 'divalidasi'
-                ? 'Permohonan Anda telah disetujui! Jadwal kapal telah dikunci.'
-                : "Permohonan Anda ditolak secara teknis: $catatan",
-            default    => "Permohonan Anda telah diupdate oleh {$user['role']}",
-        };
-        $notifTipe = match ($user['role']) {
-            'admin'    => 'info',
-            'walikota' => $keputusan === 'disetujui' ? 'disetujui' : 'ditolak',
-            'pimpinan' => $keputusan === 'diteruskan' ? 'disetujui' : 'ditolak',
-            'kabid'    => $keputusan === 'divalidasi' ? 'disetujui' : 'ditolak',
-            default    => 'info',
-        };
+        $notifPesan = '';
+        switch ($user['role']) {
+            case 'admin':
+                $notifPesan = 'Permohonan Anda telah diverifikasi Admin dan diteruskan ke Wali Kota';
+                break;
+            case 'walikota':
+                $notifPesan = $keputusan === 'disetujui'
+                    ? 'Permohonan Anda disetujui Wali Kota, menunggu proses di Pimpinan Dinas'
+                    : "Permohonan Anda ditolak oleh Wali Kota: $catatan";
+                break;
+            case 'pimpinan':
+                $notifPesan = $keputusan === 'diteruskan'
+                    ? 'Permohonan Anda diteruskan oleh Pimpinan Dinas, menunggu validasi teknis Kabid'
+                    : "Permohonan Anda ditolak oleh Pimpinan Dinas: $catatan";
+                break;
+            case 'kabid':
+                $notifPesan = $keputusan === 'divalidasi'
+                    ? 'Permohonan Anda telah disetujui! Jadwal kapal telah dikunci.'
+                    : "Permohonan Anda ditolak secara teknis: $catatan";
+                break;
+            default:
+                $notifPesan = "Permohonan Anda telah diupdate oleh {$user['role']}";
+        }
+        $notifTipe = 'info';
+        switch ($user['role']) {
+            case 'admin':
+                $notifTipe = 'info';
+                break;
+            case 'walikota':
+                $notifTipe = $keputusan === 'disetujui' ? 'disetujui' : 'ditolak';
+                break;
+            case 'pimpinan':
+                $notifTipe = $keputusan === 'diteruskan' ? 'disetujui' : 'ditolak';
+                break;
+            case 'kabid':
+                $notifTipe = $keputusan === 'divalidasi' ? 'disetujui' : 'ditolak';
+                break;
+        }
 
         $ins = $pdo->prepare(
             "INSERT INTO tabel_notifikasi (id_user, pesan, tipe, dibaca, tanggal)

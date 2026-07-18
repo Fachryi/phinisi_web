@@ -20,12 +20,14 @@ async function apiFetch(url, options = {}) {
       ...options,
     });
     
-    // Attempt to parse JSON safely
-    const contentType = res.headers.get("content-type");
-    if (contentType && contentType.includes("application/json")) {
-      return await res.json();
-    } else {
-      console.warn("API returned non-JSON response:", await res.text());
+    const text = await res.text();
+    if (!text) {
+      return { success: false, message: "Server mengembalikan response kosong (error " + res.status + ")." };
+    }
+    try {
+      return JSON.parse(text);
+    } catch {
+      console.warn("API returned non-JSON response:", text);
       return { success: false, message: "Respons server tidak valid." };
     }
   } catch (error) {

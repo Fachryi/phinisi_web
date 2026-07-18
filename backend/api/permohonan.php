@@ -149,8 +149,8 @@ switch ($method) {
         if (!$kapal) {
             json_error('Pilihan kapal wajib diisi');
         }
-        if ($peserta < 1 || $peserta > 100) {
-            json_error('Jumlah peserta minimal 1 dan maksimal 100 orang');
+        if ($peserta < 1 || $peserta > 75) {
+            json_error('Jumlah peserta minimal 1 dan maksimal 75 orang');
         }
 
         // Double booking check per kapal

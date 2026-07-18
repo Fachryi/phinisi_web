@@ -319,7 +319,7 @@ const App = {
                                 <li>🌊 Mampu mengarungi lautan dengan stabil dan aman</li>
                                 <li>🪵 Terbuat dari kayu pilihan seperti kayu ulin dan jati</li>
                                 <li>📏 Panjang rata-rata 20-35 meter</li>
-                                <li>👥 Kapasitas penumpang hingga 100 orang</li>
+                                <li>👥 Kapasitas penumpang hingga 75 orang</li>
                             </ul>
 
                             <h3>Kegunaan Peminjaman</h3>
@@ -373,10 +373,10 @@ const App = {
             <section class="content-section">
                 <div class="container">
                     <div class="jadwal-info-bar">
-                        <div class="info-item"><span class="legend-dot" style="background:#059669"></span> Disetujui (Terkunci)</div>
-                        <div class="info-item"><span class="legend-dot" style="background:#7C3AED"></span> Dalam Proses</div>
-                        <div class="info-item"><span class="legend-dot" style="background:#6B7280"></span> Selesai</div>
-                        <div class="info-item"><span class="legend-dot" style="background:#DC2626"></span> Ditolak</div>
+                        <div class="info-item"><span class="legend-icon" style="color:#059669">✅</span> Disetujui (Terkunci)</div>
+                        <div class="info-item"><span style="color:#D97706">⏳</span> Dalam Proses</div>
+                        <div class="info-item"><span style="color:#6B7280">🏁</span> Selesai</div>
+                        <div class="info-item"><span class="legend-icon" style="color:#DC2626">❌</span> Ditolak</div>
                         <div class="info-item"><span class="legend-dot" style="background:#E2E8F0"></span> Tersedia</div>
                     </div>
                     <div id="publicCalendar" class="public-calendar"></div>
