@@ -6,6 +6,8 @@
 import DB from "./data.js";
 import Calendar from "./calendar.js";
 import Notifications from "./notifications.js";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
 
 const Dashboard = {
 
@@ -161,10 +163,6 @@ const Dashboard = {
           return;
         }
 
-        const { jsPDF } = window.jspdf;
-        if (!jsPDF) {
-          throw new Error("Pustaka jsPDF gagal dimuat. Harap periksa koneksi internet Anda.");
-        }
         const doc = new jsPDF();
 
         // ============================================================
@@ -253,16 +251,12 @@ const Dashboard = {
           ];
         });
 
-        if (typeof doc.autoTable !== "function") {
-          throw new Error("Metode autoTable tidak ditemukan. Harap pastikan plugin jspdf-autotable terpasang dengan benar.");
-        }
-
-        doc.autoTable({
+        autoTable(doc, {
           head: headers,
           body: rows,
           startY: 60,
           theme: 'striped',
-          headStyles: { fillColor: [12, 74, 110], halign: 'center' }, // Deep ocean blue
+          headStyles: { fillColor: [12, 74, 110], halign: 'center' },
           columnStyles: {
             0: { halign: 'center', cellWidth: 15 },
             2: { halign: 'center' },

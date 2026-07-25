@@ -14,5 +14,9 @@
   "packageManager": "pnpm@10.10.0",
   "devDependencies": {
     "vite": "^6.3.5"
+  },
+  "dependencies": {
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.8"
   }
 }
