@@ -203,10 +203,31 @@ const App = {
                 </div>
             </section>
 
+            <section class="album-section" id="kegiatan">
+                <div class="container">
+                    <div class="section-title">
+                        <h2>Album Kegiatan</h2>
+                        <p>Dokumentasi kegiatan Kapal Phinisi Dinas Pariwisata Kota Makassar</p>
+                    </div>
+                    <div class="album-carousel" id="albumCarousel">
+                        <div class="album-track">
+                            ${Array.from({ length: 10 }, (_, i) => `
+                            <div class="album-card" onclick="openAlbumLightbox(${i})">
+                                <img src="./assets/img${i + 1}.jpeg" alt="Kegiatan ${i + 1}" loading="lazy">
+                                <div class="album-caption">
+                                    <span class="album-caption-title">Kegiatan ${i + 1}</span>
+                                </div>
+                            </div>`).join("")}
+                        </div>
+                        <div class="carousel-nav"></div>
+                    </div>
+                </div>
+            </section>
+
             <section class="cta-section">
                 <div class="container">
                     <div class="cta-content">
-                        <img src="https://mgx-backend-cdn.metadl.com/generate/images/842623/2026-02-18/2045d1e6-1f4a-4252-9b88-770138b7eda5.png" alt="Makassar Harbor" class="cta-bg-img" loading="lazy">
+                        <img src="./assets/img10.jpeg" alt="Makassar Harbor" class="cta-bg-img" loading="lazy">
                         <div class="cta-overlay"></div>
                         <div class="cta-text">
                             <h2>Siap Mengajukan Peminjaman?</h2>
@@ -274,6 +295,7 @@ const App = {
                             <h4>Tautan</h4>
                             <ul>
                                 <li><a href="#home">Beranda</a></li>
+                                <li><a href="#kegiatan">Kegiatan</a></li>
                                 <li><a href="#tentang">Tentang</a></li>
                                 <li><a href="#jadwal">Jadwal</a></li>
                                 <li><a href="#login">Masuk</a></li>
@@ -292,6 +314,82 @@ const App = {
                 </div>
             </footer>
         `;
+    this.initCarousel("albumCarousel");
+  },
+
+  initCarousel(containerId) {
+    const carousel = document.getElementById(containerId);
+    if (!carousel) return;
+    if (this._carouselCleanup) this._carouselCleanup();
+
+    const track = carousel.querySelector(".album-track");
+    const cards = Array.from(track.children);
+    const navWrap = carousel.querySelector(".carousel-nav");
+    const gap = 20;
+    let current = 0;
+    let perView = 3;
+    let timer = null;
+
+    const prevBtn = document.createElement("button");
+    prevBtn.className = "carousel-nav-btn";
+    prevBtn.type = "button";
+    prevBtn.textContent = "Previous";
+    const nextBtn = document.createElement("button");
+    nextBtn.className = "carousel-nav-btn";
+    nextBtn.type = "button";
+    nextBtn.textContent = "Next";
+    navWrap.innerHTML = "";
+    navWrap.appendChild(prevBtn);
+    navWrap.appendChild(nextBtn);
+
+    const getPerView = () => {
+      const w = carousel.clientWidth;
+      if (w < 600) return 1;
+      if (w < 960) return 2;
+      return 4;
+    };
+
+    const maxIndex = () => Math.max(0, cards.length - perView);
+
+    const render = () => {
+      perView = getPerView();
+      if (current > maxIndex()) current = maxIndex();
+      const cardWidth = (carousel.clientWidth - gap * (perView - 1)) / perView;
+      cards.forEach((c) => { c.style.width = `${cardWidth}px`; });
+      track.style.transform = `translateX(-${current * (cardWidth + gap)}px)`;
+      prevBtn.disabled = current <= 0;
+      nextBtn.disabled = current >= maxIndex();
+    };
+
+    const next = () => { if (current < maxIndex()) { current++; render(); } };
+    const prev = () => { if (current > 0) { current--; render(); } };
+
+    const stopAuto = () => { if (timer) { clearInterval(timer); timer = null; } };
+    const startAuto = () => {
+      stopAuto();
+      if (maxIndex() > 0) {
+        timer = setInterval(() => {
+          if (current < maxIndex()) { current++; } else { current = 0; }
+          render();
+        }, 4500);
+      }
+    };
+    const restartAuto = () => { stopAuto(); startAuto(); };
+
+    prevBtn.addEventListener("click", () => { stopAuto(); prev(); startAuto(); });
+    nextBtn.addEventListener("click", () => { stopAuto(); next(); startAuto(); });
+    carousel.addEventListener("mouseenter", stopAuto);
+    carousel.addEventListener("mouseleave", startAuto);
+
+    const onResize = () => render();
+    window.addEventListener("resize", onResize);
+    this._carouselCleanup = () => {
+      stopAuto();
+      window.removeEventListener("resize", onResize);
+    };
+
+    render();
+    startAuto();
   },
 
   renderTentang() {
@@ -307,7 +405,6 @@ const App = {
                 <div class="container">
                     <div class="content-grid">
                         <div class="content-main">
-                            <img src="https://mgx-backend-cdn.metadl.com/generate/images/842623/2026-02-18/2611b7a4-e7ca-45a3-8925-7533a6b073cd.png" alt="Kapal Phinisi" class="content-hero-img" loading="lazy">
                             <h2>Sejarah Kapal Phinisi</h2>
                             <p>Kapal Phinisi adalah kapal layar tradisional yang berasal dari Suku Bugis dan Makassar di Sulawesi Selatan, Indonesia. Kapal ini telah digunakan selama berabad-abad untuk pelayaran antar pulau dan perdagangan maritim di Nusantara.</p>
                             <p>Pada tahun 2017, UNESCO mengakui seni pembuatan kapal Phinisi sebagai Warisan Budaya Tak Benda Kemanusiaan. Pengakuan ini menegaskan nilai budaya dan sejarah yang tinggi dari tradisi pembuatan kapal Phinisi.</p>
@@ -345,6 +442,16 @@ const App = {
                                     <h4>Kegiatan Resmi</h4>
                                     <p>Acara resmi pemerintahan dan kenegaraan</p>
                                 </div>
+                            </div>
+
+                            <div class="content-gallery">
+                                ${[7, 9, 10].map((n, i) => `
+                                <div class="album-card" onclick="openAlbumLightbox(${n - 1})">
+                                    <img src="./assets/img${n}.jpeg" alt="Dokumentasi ${i + 1}" loading="lazy">
+                                    <div class="album-caption">
+                                        <span class="album-caption-title">Dokumentasi ${i + 1}</span>
+                                    </div>
+                                </div>`).join("")}
                             </div>
                         </div>
                     </div>
@@ -735,6 +842,58 @@ const App = {
 
 // Make App globally accessible
 window.App = App;
+
+// ======== Lightbox Album Kegiatan ========
+const ALBUM_COUNT = 10;
+let lightboxIndex = 0;
+
+function openAlbumLightbox(index) {
+  lightboxIndex = index;
+  let overlay = document.getElementById("albumLightbox");
+  if (!overlay) {
+    overlay = document.createElement("div");
+    overlay.id = "albumLightbox";
+    overlay.className = "lightbox-overlay";
+    overlay.innerHTML = `
+            <button class="lightbox-btn lightbox-close" aria-label="Tutup">✕</button>
+            <button class="lightbox-btn lightbox-prev" aria-label="Sebelumnya">❮</button>
+            <button class="lightbox-btn lightbox-next" aria-label="Berikutnya">❯</button>
+            <figure class="lightbox-figure">
+                <img class="lightbox-img" src="" alt="">
+                <figcaption class="lightbox-caption"></figcaption>
+            </figure>`;
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay || e.target.classList.contains("lightbox-figure")) closeAlbumLightbox();
+    });
+    overlay.querySelector(".lightbox-close").addEventListener("click", closeAlbumLightbox);
+    overlay.querySelector(".lightbox-prev").addEventListener("click", (e) => { e.stopPropagation(); showAlbumPhoto((lightboxIndex + ALBUM_COUNT - 1) % ALBUM_COUNT); });
+    overlay.querySelector(".lightbox-next").addEventListener("click", (e) => { e.stopPropagation(); showAlbumPhoto((lightboxIndex + 1) % ALBUM_COUNT); });
+    document.addEventListener("keydown", (e) => {
+      if (!document.getElementById("albumLightbox")) return;
+      if (e.key === "Escape") closeAlbumLightbox();
+      if (e.key === "ArrowLeft") showAlbumPhoto((lightboxIndex + ALBUM_COUNT - 1) % ALBUM_COUNT);
+      if (e.key === "ArrowRight") showAlbumPhoto((lightboxIndex + 1) % ALBUM_COUNT);
+    });
+    document.body.appendChild(overlay);
+  }
+  showAlbumPhoto(index);
+}
+
+function showAlbumPhoto(index) {
+  lightboxIndex = index;
+  const overlay = document.getElementById("albumLightbox");
+  if (!overlay) return;
+  overlay.querySelector(".lightbox-img").src = `./assets/img${index + 1}.jpeg`;
+  overlay.querySelector(".lightbox-img").alt = `Kegiatan ${index + 1}`;
+  overlay.querySelector(".lightbox-caption").textContent = `Kegiatan ${index + 1}`;
+}
+
+function closeAlbumLightbox() {
+  const overlay = document.getElementById("albumLightbox");
+  if (overlay) overlay.remove();
+}
+
+window.openAlbumLightbox = openAlbumLightbox;
 
 // Initialize
 document.addEventListener("DOMContentLoaded", () => {

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --mode dev",
     "build": "vite build",
+    "postbuild": "node -e \"require('fs').cpSync('assets','dist/assets',{recursive:true})\"",
     "lint": "echo 'linted'"
   },
   "keywords": [],
